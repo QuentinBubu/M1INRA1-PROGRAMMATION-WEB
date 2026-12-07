@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns="http://www.w3.org/1999/html">
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
         <meta name="csrf-token" content="<?= csrf_token() ?>">
@@ -14,13 +14,14 @@
         <main class="product-card">
             <h1>Ajouter un produit</h1>
             <p><a href="/produits">Voir la liste des produits</a></p>
-            <form id="formAjoutProduit">
+            <form id="formAjoutProduit" enctype="multipart/form-data">
                 <div class="form-group">
                     <label for="type_p">Type de produit</label>
                     <select id="type_p" name="type_p" required>
                         <option value="" disabled selected>Choisir un type</option>
-                        <option value="Informatique">Informatique</option>
-                        <option value="Accessoires">Accessoires</option>
+                        <?php foreach ($categories as $categorie): ?>
+                            <option value="<?= htmlspecialchars($categorie) ?>"><?= htmlspecialchars($categorie) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
 
@@ -35,6 +36,12 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="ppromo">Promotion (%)</label>
+                    <input type="number" id="ppromo" name="ppromo" min="1" max="99"
+                           placeholder="Laisser vide si aucune promotion">
+                </div>
+
+                <div class="form-group">
                     <label for="stock_p">Stock initial</label>
                     <input type="number" id="stock_p" name="stock_p" value="0" min="0">
                 </div>
@@ -42,6 +49,12 @@
                 <div class="form-group">
                     <label for="date_in">Date d'entrée</label>
                     <input type="date" id="date_in" name="date_in" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="image">Image du produit</label>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+                    <small>JPG, PNG ou WebP — 2 Mo maximum. Sans image, un visuel générique est affiché.</small>
                 </div>
 
                 <button type="submit">Ajouter le produit</button>
@@ -61,35 +74,32 @@
                 feedback.setAttribute('role', 'status');
                 submitButton.disabled = true;
 
-                const produit = {
-                    type_p: form.elements.type_p.value,
-                    designation_p: form.elements.designation_p.value.trim(),
-                    prix_ht: Number(form.elements.prix_ht.value),
-                    stock_p: Number(form.elements.stock_p.value || 0),
-                    date_in: form.elements.date_in.value
-                };
+                const formData = new FormData(form);
+                formData.set('stock_p', form.elements.stock_p.value || 0);
 
                 try {
                     const response = await fetch('/api/produits-form', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
                             'Accept': 'application/json',
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                         },
-                        body: JSON.stringify(produit)
+                        body: formData
                     });
                     const responseText = await response.text();
                     const data = responseText ? JSON.parse(responseText) : {};
 
                     if (!response.ok) {
+                        const errors = data.errors
+                            ? Object.values(data.errors).flat().join(' ')
+                            : '';
                         const violations = data.violations
-                            ?.map((violation) => violation.message)
-                            .join(' ');
-                        feedback.textContent = violations
-                            || data.detail
-                            || data.message
-                            || `L’ajout a échoué (erreur ${response.status}).`;
+                            ? data.violations.map((violation) => violation.message).join(' ')
+                            : '';
+
+                        feedback.textContent = [errors, violations, data.detail, data.message]
+                            .filter(Boolean)
+                            .join(' ') || `L'ajout a échoué (erreur ${response.status}).`;
                         feedback.setAttribute('role', 'alert');
                         return;
                     }

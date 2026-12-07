@@ -4,6 +4,8 @@ use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\UserController;
 use App\Models\Commande;
 use App\Models\Produit;
+use App\Support\Categories;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,17 +17,26 @@ Route::get('/', function () {
 })->name('login');
 
 Route::get('/addProduct', function () {
-    return view('addProduct');
+    return view('addProduct', [
+        'categories' => Categories::names(),
+    ]);
 })->middleware(['auth', 'admin']);
 
-Route::get('/boutique', function () {
+Route::get('/boutique', function (Request $request) {
+    $filters = [
+        'type_p' => $request->query('type_p'),
+        'sort' => $request->query('sort', 'designation'),
+    ];
+
     $produits = Produit::query()
         ->where('stock_p', '>', 0)
-        ->orderBy('designation_p')
+        ->filterAndSort($filters['type_p'], $filters['sort'])
         ->get();
 
     return view('boutique', [
         'produits' => $produits,
+        'categories' => Produit::typeOptions(),
+        'filters' => $filters,
         'produitsData' => $produits->map(function (Produit $produit): array {
             return [
                 'id' => $produit->id_p,

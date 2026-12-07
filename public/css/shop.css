@@ -396,6 +396,84 @@ body.shop-page {
     color: #c92a2a;
 }
 
+/* Filtres boutique */
+.shop-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    border: 1px solid #d9e2ec;
+    border-radius: 0.75rem;
+    background: #fff;
+}
+
+.shop-filters > div {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.shop-filters label {
+    color: var(--shop-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.shop-filters select {
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #bcccdc;
+    border-radius: 0.4rem;
+    background: #fff;
+    font: inherit;
+}
+
+.shop-filters button {
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--shop-blue);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Visuel produit */
+.shop-product__visual {
+    overflow: hidden;
+}
+
+.shop-product__visual img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Prix et promotions */
+.shop-product__prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.shop-product .price-old {
+    color: var(--shop-muted);
+    font-size: 0.8rem;
+    text-decoration: line-through;
+}
+
+.shop-product .promo-badge {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #fff3bf;
+    color: #8a5a00;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
 @media (max-width: 850px) {
     .shop-hero {
         align-items: flex-start;

@@ -30,6 +30,37 @@
                 <span>{{ $produits->count() }} produit(s) disponible(s)</span>
             </div>
 
+            @php
+                $types = $categories;
+                $selectedType = $filters['type_p'] ?? '';
+                if ($selectedType !== '' && ! in_array($selectedType, $types, true)) {
+                    $types[] = $selectedType;
+                }
+            @endphp
+
+            <form method="GET" action="/boutique" class="shop-filters">
+                <div>
+                    <label for="filter-type">Type de produit</label>
+                    <select id="filter-type" name="type_p" onchange="this.form.submit()">
+                        <option value="">Tous les types</option>
+                        @foreach ($types as $type)
+                            <option value="{{ $type }}" @selected($selectedType === $type)>{{ $type }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="filter-sort">Trier par</label>
+                    <select id="filter-sort" name="sort" onchange="this.form.submit()">
+                        <option value="designation" @selected(($filters['sort'] ?? '') === 'designation')>Nom (A → Z)</option>
+                        <option value="prix_asc" @selected(($filters['sort'] ?? '') === 'prix_asc')>Prix croissant</option>
+                        <option value="prix_desc" @selected(($filters['sort'] ?? '') === 'prix_desc')>Prix décroissant</option>
+                    </select>
+                </div>
+
+                <noscript><button type="submit">Appliquer</button></noscript>
+            </form>
+
             @if ($produits->isEmpty())
                 <p class="shop-message">Aucun produit n’est disponible pour le moment.</p>
             @else
@@ -37,14 +68,26 @@
                     @foreach ($produits as $produit)
                         <article class="shop-product">
                             <div class="shop-product__visual">
-                                <span>{{ strtoupper(substr($produit->type_p, 0, 1)) }}</span>
+                                <img
+                                    src="{{ $produit->image_url }}"
+                                    alt="{{ $produit->designation_p }}"
+                                    width="400"
+                                    height="260"
+                                    loading="lazy"
+                                >
                             </div>
                             <div class="shop-product__body">
                                 <p class="shop-product__category">{{ $produit->type_p }}</p>
                                 <h3>{{ $produit->designation_p }}</h3>
                                 <p class="shop-product__stock">{{ $produit->stock_p }} disponible(s)</p>
                                 <div class="shop-product__footer">
-                                    <strong>{{ number_format((float) $produit->prix_final, 2, ',', ' ') }} €</strong>
+                                    <div class="shop-product__prices">
+                                        @if ($produit->ppromo)
+                                            <span class="price-old">{{ number_format((float) $produit->prix_ht, 2, ',', ' ') }} €</span>
+                                            <span class="promo-badge">-{{ $produit->ppromo }} %</span>
+                                        @endif
+                                        <strong>{{ number_format((float) $produit->prix_final, 2, ',', ' ') }} €</strong>
+                                    </div>
                                     <button
                                         type="button"
                                         class="add-to-cart"
