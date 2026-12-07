@@ -1,76 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# M1 Shop — Fil rouge Programmation Web (M1 INRA1)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application e-commerce pédagogique en **Laravel 13 / PHP 8.3+** : authentification, backoffice produits/utilisateurs, boutique, panier et commande fictive.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Laravel 13, PHP 8.3+, MySQL 8.4 (Docker), API Platform 5
+- Authentification par session + middleware `auth` / `admin`
+- Vues Blade/PHP, CSS dans `public/css`, JavaScript vanilla
+- PHPUnit, Faker
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+npm install && npm run build   # optionnel
+docker compose up -d
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Configurer la base dans `.env` :
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## API tunnel de vente
-
-L'API permet de simuler une commande sans paiement réel :
-
-```http
-POST /api/vente
-Content-Type: application/json
-
-{
-  "nom": "Client Demo",
-  "email": "client@example.com",
-  "produit_id": 1,
-  "quantite": 1
-}
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_DATABASE=2026_m1
+DB_USERNAME=laravel
+DB_PASSWORD=laravel
 ```
 
-Le prix est calculé côté serveur et le stock est vérifié puis décrémenté. La commande peut ensuite être consultée avec `GET /api/vente/{id}`, confirmée avec `PUT /api/vente/{id}/confirmer` ou annulée avec `DELETE /api/vente/{id}`.
+Puis :
 
-## License
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Application : http://127.0.0.1:8000
+- Documentation API : http://127.0.0.1:8000/api/docs
+- Health check : http://127.0.0.1:8000/up
+
+**Compte admin** créé par le seeder : `admin` / `Password1`.
+
+Le seeder est idempotent : il ne duplique pas les données et ne crée les 20 produits Faker que si la table `produit` est vide. Les clients s'inscrivent via `/register`.
+
+## Fonctionnalités
+
+### Authentification
+
+- Login, inscription, déconnexion ; mots de passe hachés.
+- Rôles `client` / `admin`, backoffice réservé aux admins.
+- Redirection après connexion : admin → `/produits`, client → `/boutique`.
+
+### Produits
+
+- CRUD backoffice : `/produits`, `/addProduct`, `/produits/{id_p}/edit`.
+- Upload d'image (JPEG/PNG/WebP, 2 Mo max) avec image par défaut.
+- Catégories lues dans `resources/data/categories.json`.
+- Promotion `ppromo` (1–99 %) et prix final calculé.
+- Historique des prix à la création et à chaque changement de prix/promo.
+- Filtre par type et tri par nom ou prix.
+
+### Boutique et commandes
+
+- `/boutique` : produits en stock, filtres/tri, panier dans le `localStorage`.
+- Checkout fictif avec carte, TVA 20 %, livraison 4,99 € et total TTC.
+- Stock vérifié et décrémenté dans une transaction ; annulation = remise en stock.
+- `/mes-commandes` : commandes du client connecté.
+
+### API et sécurité
+
+- API Platform : `GET /api/produits`, `GET /api/produits/{id_p}`, filtre `?typeP=`, docs `/api/docs`.
+- `POST /api/produits-form` : création produit réservée aux admins (session + CSRF).
+- Tunnel de vente : `POST /api/vente`, `PUT /api/vente/{id}/confirmer`, `DELETE /api/vente/{id}`.
+- `User` non exposé : `/api/users` renvoie `404`.
+- Prix et stocks recalculés côté serveur ; les données de carte ne sont pas stockées.
+
+## Routes utiles
+
+| Routes web | Accès |
+|---|---|
+| `/`, `/register` | public |
+| `/boutique`, `/mes-commandes` | auth |
+| `/produits`, `/addProduct`, `/admin/users` | auth + admin |
+
+| Routes API | Accès |
+|---|---|
+| `POST /api/login`, `POST /api/logout` | session + CSRF |
+| `POST /api/register` | public |
+| `POST /api/produits-form` | admin + CSRF |
+| `GET /api/produits[...]` | public |
+| `POST /api/vente`, `GET/DELETE /api/vente/{id}`, `PUT /api/vente/{id}/confirmer` | auth + CSRF |
+
+## Règles métier
+
+```text
+prix_final = ppromo ? prix_ht × (1 − ppromo / 100) : prix_ht
+total_ht   = Σ(prix_final × quantité)
+total_ttc  = total_ht + TVA 20 % + 4,99 €
+```
+
+Statuts d'une commande : `en_attente` → `confirmee` ou `annulee`.
+
+## Tests
+
+```bash
+php artisan test
+php artisan route:list
+```
+
+Les tests actuels sont les exemples PHPUnit. Vérification manuelle conseillée : connexion admin, ajout d'un produit avec image/promo, modification du prix (historique), puis commande côté client.
+
+## Limites
+
+- Paiement fictif, aucune transaction réelle.
+- Pas encore de tests métier, Dusk/Selenium.
+- Pas de sitemap ni de métadonnées SEO avancées ; `robots.txt` autorise tout.
+- API produits en lecture seule.
+- Authentification par session ; Sanctum n'est pas utilisé.
+- `.env.example` est en SQLite : le passer en MySQL pour Docker.
+- `resources/views/vente.blade.php` est conservée mais la route `/vente` redirige vers `/boutique`.
