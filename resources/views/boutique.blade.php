@@ -74,8 +74,10 @@
             </div>
 
             <div class="cart-summary">
-                <span>Sous-total</span>
-                <strong id="cart-total">0,00 €</strong>
+                <div><span>Sous-total HT</span><strong id="cart-subtotal">0,00 €</strong></div>
+                <div><span>TVA (20 %)</span><strong id="cart-vat">0,00 €</strong></div>
+                <div><span>Livraison</span><strong id="cart-shipping">4,99 €</strong></div>
+                <div class="cart-summary__total"><span>Total TTC</span><strong id="cart-total">0,00 €</strong></div>
             </div>
 
             <form id="checkout-form" class="checkout-form">
@@ -118,6 +120,9 @@
         const renderCart = () => {
             const container = document.getElementById('cart-items');
             const totalElement = document.getElementById('cart-total');
+            const subtotalElement = document.getElementById('cart-subtotal');
+            const vatElement = document.getElementById('cart-vat');
+            const shippingElement = document.getElementById('cart-shipping');
             const countElement = document.getElementById('cart-count');
             const countLabel = document.getElementById('cart-count-label');
             const submit = document.getElementById('checkout-submit');
@@ -129,6 +134,9 @@
 
             if (cart.length === 0) {
                 container.innerHTML = '<p class="cart-empty">Votre panier est vide.</p>';
+                subtotalElement.textContent = money(0);
+                vatElement.textContent = money(0);
+                shippingElement.textContent = money(0);
                 totalElement.textContent = money(0);
                 return;
             }
@@ -155,7 +163,12 @@
                 `;
             }).join('');
 
-            totalElement.textContent = money(total);
+            const vat = total * 0.20;
+            const shipping = 4.99;
+            subtotalElement.textContent = money(total);
+            vatElement.textContent = money(vat);
+            shippingElement.textContent = money(shipping);
+            totalElement.textContent = money(total + vat + shipping);
         };
 
         document.querySelectorAll('.add-to-cart').forEach((button) => {

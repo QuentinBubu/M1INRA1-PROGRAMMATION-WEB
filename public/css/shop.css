@@ -235,12 +235,24 @@ body.shop-page {
 }
 
 .cart-summary {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    gap: 0.45rem;
     margin: 1rem 0;
     padding-top: 1rem;
     border-top: 2px solid #d9e2ec;
     font-size: 1.1rem;
+}
+
+.cart-summary > div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.cart-summary__total {
+    margin-top: 0.35rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #d9e2ec;
+    font-size: 1.25rem;
 }
 
 .checkout-form {
@@ -316,8 +328,7 @@ body.shop-page {
     background: #fff;
 }
 
-.order-card__header,
-.order-card__total {
+.order-card__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -352,8 +363,23 @@ body.shop-page {
 }
 
 .order-card__total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1rem 2rem;
     padding-top: 0.75rem;
     font-size: 1.05rem;
+}
+
+.order-card__total > div {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.order-card__grand-total {
+    padding-left: 1rem;
+    border-left: 1px solid #d9e2ec;
+    font-size: 1.2rem;
 }
 
 .order-status {

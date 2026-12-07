@@ -11,6 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 class VenteController extends Controller
 {
+    private const TVA_RATE = 0.20;
+    private const SHIPPING_COST = 4.99;
+
     public function show(Commande $commande): JsonResponse
     {
         $this->authorizeCommande($commande);
@@ -79,6 +82,9 @@ class VenteController extends Controller
                 'email_client' => $validated['email'],
                 'statut' => 'en_attente',
                 'total_ht' => round($total, 2),
+                'tva' => round($total * self::TVA_RATE, 2),
+                'frais_livraison' => self::SHIPPING_COST,
+                'total_ttc' => round($total + ($total * self::TVA_RATE) + self::SHIPPING_COST, 2),
             ]);
 
             foreach ($lines as $line) {

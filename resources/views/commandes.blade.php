@@ -38,8 +38,22 @@
                     @endforeach
                 </ul>
                 <div class="order-card__total">
-                    <span>Total HT</span>
-                    <strong>{{ number_format((float) $commande->total_ht, 2, ',', ' ') }} €</strong>
+                    <div>
+                        <span>Sous-total HT</span>
+                        <strong>{{ number_format((float) $commande->total_ht, 2, ',', ' ') }} €</strong>
+                    </div>
+                    <div>
+                        <span>TVA</span>
+                        <strong>{{ number_format((float) $commande->tva, 2, ',', ' ') }} €</strong>
+                    </div>
+                    <div>
+                        <span>Livraison</span>
+                        <strong>{{ number_format((float) $commande->frais_livraison, 2, ',', ' ') }} €</strong>
+                    </div>
+                    <div class="order-card__grand-total">
+                        <span>Total TTC</span>
+                        <strong>{{ number_format((float) $commande->total_ttc, 2, ',', ' ') }} €</strong>
+                    </div>
                 </div>
             </article>
         @empty
