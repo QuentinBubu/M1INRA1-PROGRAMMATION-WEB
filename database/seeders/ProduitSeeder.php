@@ -13,6 +13,9 @@ class ProduitSeeder extends Seeder
      */
     public function run(): void
     {
-        Produit::factory()->count(20)->create();
+        // Évite de dupliquer les produits si le seeder est relancé.
+        if (Produit::query()->doesntExist()) {
+            Produit::factory()->count(20)->create();
+        }
     }
 }

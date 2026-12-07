@@ -79,8 +79,11 @@
                 toast.classList.add('show', 'success');
 
                 setTimeout(() => {
-                    window.location.href = '/addProduct';
-                    }, 1500);
+                    // Les clients vont sur la boutique, les admins sur le backoffice.
+                    window.location.href = data.user?.role === 'admin'
+                        ? '/produits'
+                        : '/boutique';
+                }, 1500);
             } else {
                 toast.textContent = data.message || 'Identifiants incorrects.';
                 toast.classList.add('show', 'error');

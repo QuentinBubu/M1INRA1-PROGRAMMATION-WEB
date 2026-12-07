@@ -2,16 +2,14 @@
 
 namespace App\Models;
 
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\ApiProperty;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-
-#[ApiResource]
+/**
+ * Utilisateur de l'application.
+ *
+ * Volontairement non exposé via API Platform : les utilisateurs sont
+ * administrés uniquement depuis le backoffice sécurisé (auth + admin).
+ */
 class User extends Authenticatable
 {
 

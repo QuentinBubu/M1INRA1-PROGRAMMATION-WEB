@@ -10,14 +10,18 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['user_login' => 'admin'],
-            [
-                'user_password' => Hash::make('Password1'),
-                'user_compte_id' => 1,
-                'user_mail' => 'admin@example.com',
-            ]
-        );
+        $admin = User::firstOrNew(['user_login' => 'admin']);
+
+        $admin->user_password = Hash::make('Password1');
+        $admin->user_mail = 'admin@example.com';
+        $admin->role = 'admin';
+
+        // user_compte_id est unique : on ne réutilise jamais celui d'un autre compte.
+        if (! $admin->exists) {
+            $admin->user_compte_id = ((int) User::max('user_compte_id')) + 1;
+        }
+
+        $admin->save();
 
         $this->call([
             ProduitSeeder::class,

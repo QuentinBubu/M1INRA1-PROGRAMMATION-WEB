@@ -10,7 +10,11 @@ Route::middleware('web')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth');
 });
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/produits-form', [ProduitController::class, 'store']);
+
+// Création de produit réservée aux administrateurs authentifiés.
+Route::middleware(['web', 'auth', 'admin'])->group(function () {
+    Route::post('/produits-form', [ProduitController::class, 'store']);
+});
 
 Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/vente', [VenteController::class, 'store']);
