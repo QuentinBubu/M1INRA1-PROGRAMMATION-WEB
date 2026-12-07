@@ -37,7 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $lignes = panier_lignes();
-$total = array_sum(array_column($lignes, 'sous_total'));
+$sousTotal = round(array_sum(array_column($lignes, 'sous_total')), 2);
+$totalTva = round(array_sum(array_map(
+    static fn (array $ligne): float => (float) $ligne['sous_total']
+        - ((float) $ligne['prix_ht'] * (float) $ligne['quantite']),
+    $lignes
+)), 2);
+$expedition = frais_expedition($sousTotal);
+$total = round($sousTotal + $expedition, 2);
 $titre = 'Mon panier';
 require __DIR__ . '/templates/header.php';
 ?>
@@ -56,7 +63,8 @@ require __DIR__ . '/templates/header.php';
         <div class="panier-lignes">
             <?php foreach ($lignes as $ligne): ?>
                 <article class="ligne-panier"
-                         data-prix-unitaire="<?= h(number_format((float) $ligne['prix_ttc'], 2, '.', '')) ?>">
+                         data-prix-unitaire="<?= h(number_format((float) $ligne['prix_ttc'], 2, '.', '')) ?>"
+                         data-taux-tva="<?= h(number_format((float) $ligne['taxe_c'], 4, '.', '')) ?>">
                     <img src="<?= h($ligne['url_image_p'] ?: image_defaut()) ?>" alt="<?= h($ligne['designation_p']) ?>">
                     <div>
                         <h2><?= h($ligne['designation_p']) ?></h2>
@@ -81,8 +89,12 @@ require __DIR__ . '/templates/header.php';
     </form>
 
     <aside class="panier-total">
-        <span>Total TTC</span>
-        <strong data-total-panier aria-live="polite"><?= number_format((float) $total, 2, ',', ' ') ?> €</strong>
+        <div class="panier-total-details">
+            <p><span>Sous-total TTC</span><strong data-sous-total-panier><?= format_prix($sousTotal) ?></strong></p>
+            <p><span>TVA</span><strong data-tva-panier><?= format_prix($totalTva) ?></strong></p>
+            <p><span>Frais d'expédition</span><strong data-expedition-panier data-frais-expedition="<?= h(number_format($expedition, 2, '.', '')) ?>"><?= format_prix($expedition) ?></strong></p>
+            <p class="panier-total-final"><span>Total à payer</span><strong data-total-panier aria-live="polite"><?= format_prix($total) ?></strong></p>
+        </div>
         <?php if (est_connecte()): ?>
             <button type="submit" form="panier-form" name="action" value="commander">Passer la commande</button>
         <?php else: ?>

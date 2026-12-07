@@ -7,7 +7,7 @@ exiger_connexion();
 
 $numero = trim((string) ($_GET['numero'] ?? ''));
 $st = db()->prepare(
-    'SELECT numero_commande, total_ttc, date_commande
+    'SELECT numero_commande, total_tva, frais_expedition, total_ttc, date_commande
      FROM commande
      WHERE numero_commande = :numero AND user_id = :user_id
      LIMIT 1'
@@ -39,6 +39,10 @@ require __DIR__ . '/templates/header.php';
         <dd><strong><?= h($commande['numero_commande']) ?></strong></dd>
         <dt>Total payé</dt>
         <dd><?= format_prix((float) $commande['total_ttc']) ?></dd>
+        <dt>Dont TVA</dt>
+        <dd><?= format_prix((float) $commande['total_tva']) ?></dd>
+        <dt>Frais d'expédition</dt>
+        <dd><?= format_prix((float) $commande['frais_expedition']) ?></dd>
         <dt>Date</dt>
         <dd><?= h((string) $commande['date_commande']) ?></dd>
     </dl>

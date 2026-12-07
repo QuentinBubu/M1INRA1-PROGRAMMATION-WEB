@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+const FRAIS_EXPEDITION = 5.90;
+
 /* ========== Utilitaires ========== */
 /**
  * Protection XSS
@@ -19,6 +21,14 @@ function h(?string $s): string
 function format_prix(float $montant): string
 {
     return number_format($montant, 2, ',', ' ') . ' €';
+}
+
+/**
+ * Retourne les frais d'expédition applicables à une commande.
+ */
+function frais_expedition(float $totalTtc): float
+{
+    return $totalTtc > 0 ? FRAIS_EXPEDITION : 0.0;
 }
 
 /**

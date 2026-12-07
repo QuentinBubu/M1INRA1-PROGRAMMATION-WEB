@@ -104,6 +104,23 @@ main {
   border-top: 2px solid #172033;
 }
 
+.panier-total-details {
+  min-width: 240px;
+}
+
+.panier-total-details p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.35rem 0;
+}
+
+.panier-total-final {
+  border-top: 1px solid #cbd5e1;
+  margin-top: 0.75rem !important;
+  padding-top: 0.75rem;
+}
+
 .panier-total strong {
   color: #2563eb;
   font-size: 1.35rem;

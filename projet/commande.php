@@ -24,6 +24,14 @@ $numeroCarte = '';
 $expiration = '';
 $cvv = '';
 $erreurs = [];
+$sousTotalCommande = round(array_sum(array_column($lignesPanier, 'sous_total')), 2);
+$tvaCommande = round(array_sum(array_map(
+    static fn (array $ligne): float => (float) $ligne['sous_total']
+        - ((float) $ligne['prix_ht'] * (float) $ligne['quantite']),
+    $lignesPanier
+)), 2);
+$expeditionCommande = frais_expedition($sousTotalCommande);
+$totalCommande = round($sousTotalCommande + $expeditionCommande, 2);
 
 function carte_valide(string $numero): bool
 {
@@ -85,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $produits = [];
             $totalHt = 0.0;
             $totalTva = 0.0;
-            $totalTtc = 0.0;
+            $sousTotalTtc = 0.0;
 
             foreach ($lignesPanier as $lignePanier) {
                 $stProduit = $pdo->prepare(
@@ -130,22 +138,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'total_ttc' => $totalLigneTtc,
                 ];
                 $totalHt += $totalLigneHt;
-                $totalTtc += $totalLigneTtc;
+                $sousTotalTtc += $totalLigneTtc;
                 $totalTva += $totalLigneTtc - round($totalLigneHt, 2);
             }
 
             $totalHt = round($totalHt, 2);
             $totalTva = round($totalTva, 2);
-            $totalTtc = round($totalTtc, 2);
+            $sousTotalTtc = round($sousTotalTtc, 2);
+            $fraisExpedition = frais_expedition($sousTotalTtc);
+            $totalTtc = round($sousTotalTtc + $fraisExpedition, 2);
             $numeroCommande = 'CMD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
 
             $stCommande = $pdo->prepare(
                 'INSERT INTO commande
                     (numero_commande, user_id, adresse_livraison, telephone,
-                     total_ht, total_tva, total_ttc, mode_paiement, carte_fin)
+                     total_ht, total_tva, frais_expedition, total_ttc, mode_paiement, carte_fin)
                  VALUES
-                    (:numero, :user_id, :adresse, :telephone,
-                     :total_ht, :total_tva, :total_ttc, :mode_paiement, :carte_fin)'
+                    (:numero, :user_id, :adresse, :telephone, :total_ht, :total_tva,
+                     :frais_expedition, :total_ttc, :mode_paiement, :carte_fin)'
             );
             $stCommande->execute([
                 'numero' => $numeroCommande,
@@ -154,6 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'telephone' => $telephone !== '' ? $telephone : null,
                 'total_ht' => $totalHt,
                 'total_tva' => $totalTva,
+                'frais_expedition' => $fraisExpedition,
                 'total_ttc' => $totalTtc,
                 'mode_paiement' => 'carte',
                 'carte_fin' => substr($numeroCarte, -4),
@@ -253,7 +264,7 @@ require __DIR__ . '/templates/header.php';
                     </label>
                 </div>
             </fieldset>
-            <button type="submit">Payer <?= format_prix((float) array_sum(array_column($lignesPanier, 'sous_total'))) ?></button>
+            <button type="submit">Payer <?= format_prix($totalCommande) ?></button>
         </form>
     </section>
 
@@ -264,8 +275,11 @@ require __DIR__ . '/templates/header.php';
                 <strong><?= format_prix((float) $ligne['sous_total']) ?></strong></p>
         <?php endforeach; ?>
         <hr>
-        <p class="resume-total"><span>Total TTC</span>
-            <strong><?= format_prix((float) array_sum(array_column($lignesPanier, 'sous_total'))) ?></strong></p>
+        <p><span>Sous-total TTC</span><strong><?= format_prix($sousTotalCommande) ?></strong></p>
+        <p><span>TVA</span><strong><?= format_prix($tvaCommande) ?></strong></p>
+        <p><span>Frais d'expédition</span><strong><?= format_prix($expeditionCommande) ?></strong></p>
+        <p class="resume-total"><span>Total à payer</span>
+            <strong><?= format_prix($sousTotalCommande + $expeditionCommande) ?></strong></p>
         <a class="bouton secondaire" href="panier.php">Retour au panier</a>
     </aside>
 </div>

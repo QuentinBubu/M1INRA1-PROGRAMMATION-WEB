@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS commande (
     REFERENCES `user` (user_id) ON DELETE RESTRICT
 );
 
+ALTER TABLE commande
+  ADD COLUMN frais_expedition DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER total_tva;
+
 CREATE TABLE IF NOT EXISTS ligne_commande (
   ligne_id          INT AUTO_INCREMENT,
   commande_id       INT NOT NULL,

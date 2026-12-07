@@ -122,6 +122,7 @@ CREATE TABLE commande (
   telephone         VARCHAR(20) NULL,
   total_ht          DECIMAL(10,2) NOT NULL,
   total_tva         DECIMAL(10,2) NOT NULL,
+  frais_expedition  DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   total_ttc         DECIMAL(10,2) NOT NULL,
   mode_paiement     VARCHAR(30) NOT NULL DEFAULT 'carte',
   carte_fin         CHAR(4) NULL,

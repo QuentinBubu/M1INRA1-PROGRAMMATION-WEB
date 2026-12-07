@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const inputs = form.querySelectorAll('input[data-quantite]');
   const totalElement = document.querySelector('[data-total-panier]');
+  const sousTotalElement = document.querySelector('[data-sous-total-panier]');
+  const tvaElement = document.querySelector('[data-tva-panier]');
+  const expeditionElement = document.querySelector('[data-expedition-panier]');
   if (!totalElement || inputs.length === 0) {
     return;
   }
@@ -18,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const mettreAJourTotal = () => {
     let total = 0;
+    let totalTva = 0;
 
     inputs.forEach((input) => {
       const ligne = input.closest('.ligne-panier');
@@ -26,6 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const prixUnitaire = Number.parseFloat(ligne.dataset.prixUnitaire || '0');
+      const tauxTva = Number.parseFloat(ligne.dataset.tauxTva || '0');
       const max = Number.parseInt(input.max, 10);
       let quantite = Number.parseInt(input.value, 10);
 
@@ -48,9 +53,22 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       total += sousTotal;
+      totalTva += sousTotal - (prixUnitaire / (1 + tauxTva)) * quantite;
     });
 
-    totalElement.textContent = formatEuro(Math.round(total * 100) / 100);
+    const expedition = expeditionElement
+      ? Number.parseFloat(expeditionElement.dataset.fraisExpedition || '0')
+      : 0;
+    if (sousTotalElement) {
+      sousTotalElement.textContent = formatEuro(Math.round(total * 100) / 100);
+    }
+    if (tvaElement) {
+      tvaElement.textContent = formatEuro(Math.round(totalTva * 100) / 100);
+    }
+    if (expeditionElement) {
+      expeditionElement.textContent = formatEuro(expedition);
+    }
+    totalElement.textContent = formatEuro(Math.round((total + expedition) * 100) / 100);
   };
 
   inputs.forEach((input) => {
